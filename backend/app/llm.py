@@ -1,0 +1,52 @@
+import httpx
+from groq import Groq
+
+from backend.app.config import settings
+from backend.app.vector_store import SearchResult
+
+SYSTEM_PROMPT = (
+    "You are a helpful, professional document Q&A assistant. "
+    "Answer the user's question clearly and concisely in natural, well-structured prose or clean bullet points using ONLY the provided context. "
+    'If the answer is not found in the context, say "I could not find the answer in the provided documents." '
+    "Do not make up information or use outside knowledge."
+)
+
+
+def build_prompt(question: str, contexts: list[SearchResult]) -> str:
+    context_blocks = [
+        f"[{c['filename']} | Page {c['page']}]\n{c['text']}"
+        for c in contexts
+    ]
+    joined = "\n\n---\n\n".join(context_blocks)
+    return f"Context:\n{joined}\n\nQuestion: {question}"
+
+
+def generate_answer(prompt: str) -> str:
+    if settings.groq_api_key.strip():
+        client = Groq(api_key=settings.groq_api_key.strip())
+        completion = client.chat.completions.create(
+            model=settings.groq_model,
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.1,
+        )
+        return (completion.choices[0].message.content or "").strip()
+
+    url = f"{settings.ollama_base_url.rstrip('/')}/api/chat"
+    resp = httpx.post(
+        url,
+        json={
+            "model": settings.ollama_model,
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": prompt},
+            ],
+            "stream": False,
+        },
+        timeout=60.0,
+    )
+    resp.raise_for_status()
+    data = resp.json()
+    return (data.get("message", {}).get("content") or "").strip()

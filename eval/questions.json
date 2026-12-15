@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "question": "What backend web framework does DocChat use?",
+    "expected_keywords": ["FastAPI"],
+    "expected_page": 1
+  },
+  {
+    "id": 2,
+    "question": "Which library is used to extract text per page from PDFs?",
+    "expected_keywords": ["pypdf"],
+    "expected_page": 1
+  },
+  {
+    "id": 3,
+    "question": "What is the chunk size and overlap used when splitting documents?",
+    "expected_keywords": ["500", "50"],
+    "expected_page": 1
+  },
+  {
+    "id": 4,
+    "question": "Which frontend library is used in DocChat?",
+    "expected_keywords": ["React"],
+    "expected_page": 1
+  },
+  {
+    "id": 5,
+    "question": "Which sentence-transformers model is used for local embeddings?",
+    "expected_keywords": ["all-MiniLM-L6-v2"],
+    "expected_page": 2
+  },
+  {
+    "id": 6,
+    "question": "Where is the persistent FAISS vector index stored?",
+    "expected_keywords": ["data/index"],
+    "expected_page": 2
+  },
+  {
+    "id": 7,
+    "question": "What happens to the FAISS index when a document is deleted?",
+    "expected_keywords": ["rebuilt"],
+    "expected_page": 2
+  },
+  {
+    "id": 8,
+    "question": "Which vector database or library stores the sentence embeddings?",
+    "expected_keywords": ["FAISS"],
+    "expected_page": 2
+  },
+  {
+    "id": 9,
+    "question": "What local LLM service does DocChat fall back to if GROQ_API_KEY is not configured?",
+    "expected_keywords": ["Ollama"],
+    "expected_page": 3
+  },
+  {
+    "id": 10,
+    "question": "On which port does local Ollama run?",
+    "expected_keywords": ["11434"],
+    "expected_page": 3
+  },
+  {
+    "id": 11,
+    "question": "Which cloud LLM provider is used for answer generation?",
+    "expected_keywords": ["Groq"],
+    "expected_page": 3
+  },
+  {
+    "id": 12,
+    "question": "How are relevant chunks selected before calling the LLM?",
+    "expected_keywords": ["top-k"],
+    "expected_page": 3
+  },
+  {
+    "id": 13,
+    "question": "What is the maximum allowed PDF file size for uploads?",
+    "expected_keywords": ["10"],
+    "expected_page": 4
+  },
+  {
+    "id": 14,
+    "question": "Where are secrets like GROQ_API_KEY loaded from?",
+    "expected_keywords": [".env"],
+    "expected_page": 4
+  },
+  {
+    "id": 15,
+    "question": "Are API secrets ever hardcoded in the source code?",
+    "expected_keywords": ["never"],
+    "expected_page": 4
+  },
+  {
+    "id": 16,
+    "question": "What file format is accepted for document uploads?",
+    "expected_keywords": ["PDF"],
+    "expected_page": 4
+  },
+  {
+    "id": 17,
+    "question": "How many questions are included in the evaluation suite?",
+    "expected_keywords": ["20"],
+    "expected_page": 5
+  },
+  {
+    "id": 18,
+    "question": "What is the target retrieval hit rate for the evaluation suite?",
+    "expected_keywords": ["80"],
+    "expected_page": 5
+  },
+  {
+    "id": 19,
+    "question": "What caching mechanism is used for repeated queries?",
+    "expected_keywords": ["cache"],
+    "expected_page": 5
+  },
+  {
+    "id": 20,
+    "question": "What two things are each evaluation question checked against?",
+    "expected_keywords": ["keywords", "page"],
+    "expected_page": 5
+  }
+]

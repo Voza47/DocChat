@@ -1,0 +1,115 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 309 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+14 TL
+(Page 1: DocChat Overview. DocChat is a local-first PDF question answering) Tj T*
+(assistant built with FastAPI, SQLite, FAISS, and React. It extracts text per) Tj T*
+(page using pypdf and splits documents into overlapping 500-token chunks with) Tj T*
+(50-token overlap.) Tj T*
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 302 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+14 TL
+(Page 2: Embeddings and Vector Search. Sentences are embedded locally using the) Tj T*
+(all-MiniLM-L6-v2 model from sentence-transformers. Vectors are stored in a) Tj T*
+(persistent FAISS index under data/index/ and rebuilt whenever a document is) Tj T*
+(deleted.) Tj T*
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 307 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+14 TL
+(Page 3: Answer Generation and Citations. When a user asks a question, the system) Tj T*
+(retrieves the top-k most relevant chunks and sends them to Groq) Tj T*
+(llama-3.1-8b-instant, falling back to local Ollama on port 11434 if no) Tj T*
+(GROQ_API_KEY is configured.) Tj T*
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 280 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+14 TL
+(Page 4: Security and Limits. Uploaded files must be valid PDF documents under 10) Tj T*
+(megabytes. Secrets such as GROQ_API_KEY are loaded from environment variables or) Tj T*
+(a gitignored .env file and are never hardcoded in source code.) Tj T*
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 313 >>
+stream
+BT
+/F1 11 Tf
+50 740 Td
+14 TL
+(Page 5: Evaluation and Quality. The evaluation suite tests 20 questions against) Tj T*
+(expected answer keywords and source page numbers. The target retrieval hit rate) Tj T*
+(is at least 80 percent across the test set, with an in-memory cache for repeated) Tj T*
+(queries.) Tj T*
+ET
+endstream
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000141 00000 n 
+0000000211 00000 n 
+0000000337 00000 n 
+0000000697 00000 n 
+0000000823 00000 n 
+0000001176 00000 n 
+0000001302 00000 n 
+0000001660 00000 n 
+0000001788 00000 n 
+0000002120 00000 n 
+0000002248 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+2613
+%%EOF
