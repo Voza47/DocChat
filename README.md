@@ -38,9 +38,8 @@ The initial workspace provides a PDF upload area, document list, and question pa
 
 The working interface shows uploaded documents, document selection, answers, and clickable source references with page numbers. Retrieved snippets can be inspected to validate the answer.
 
-<p align="center">
-  <img src="assets/docchat-working.png" alt="DocChat answering questions with page-level source references" width="850" />
-</p>
+<img width="3200" height="3199" alt="docChat working_page-0001" src="https://github.com/user-attachments/assets/6ccbc01d-67a1-482a-899f-af416026acf8" />
+
 
 ## How It Works
 
@@ -300,9 +299,7 @@ Contributions, bug reports, and suggestions are welcome.
 4. Push the branch: `git push origin feature/your-feature`.
 5. Open a pull request describing the change.
 
-## License
 
-No license information was provided in the supplied project README. Add a `LICENSE` file and update this section before presenting the repository as open source. Without a license, normal copyright restrictions apply.
 
 ---
 
