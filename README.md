@@ -6,10 +6,6 @@
   A privacy-conscious document Q&A application with local document processing, semantic retrieval, and Groq/Ollama-powered answer generation.
 </p>
 
-<p align="center">
-  <img src="assets/docchat-homepage.png" alt="DocChat homepage showing the PDF upload area and document workspace" width="850" />
-</p>
-
 ## Overview
 
 DocChat is a PDF question-answering assistant designed to make information inside long documents easier to find. Upload PDF files, ask questions in natural language, and inspect the source references returned with an answer.
@@ -35,9 +31,8 @@ PDF text extraction, chunking, embedding generation, and vector retrieval run lo
 
 The initial workspace provides a PDF upload area, document list, and question panel.
 
-<p align="center">
-  <img src="assets/docchat-homepage.png" alt="DocChat initial homepage" width="850" />
-</p>
+<img width="3200" height="1464" alt="docChathomepage_page-0001" src="https://github.com/user-attachments/assets/555d3c81-14b0-4858-83c0-dfc9cf09c975" />
+
 
 ### 2. Asking questions with source references
 
