@@ -7,8 +7,8 @@ class Settings(BaseSettings):
     index_dir: Path = Path("data/index")
     max_file_size_bytes: int = 10 * 1024 * 1024  # 10 MB
     max_page_count: int = 100
-    chunk_size_tokens: int = 500
-    chunk_overlap_tokens: int = 50
+    chunk_size_tokens: int = 250
+    chunk_overlap_tokens: int = 40
 
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-20b"

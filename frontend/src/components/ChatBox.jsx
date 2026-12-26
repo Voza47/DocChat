@@ -93,13 +93,30 @@ export default function ChatBox({
   selectedCount,
 }) {
   const [question, setQuestion] = useState("");
-  const [expandedSource, setExpandedSource] = useState(null);
+  const [expandedSources, setExpandedSources] = useState({});
   const [copiedIdx, setCopiedIdx] = useState(null);
   const endRef = useRef(null);
 
   useEffect(() => {
+    if (messages.length > 0) {
+      const lastIdx = messages.length - 1;
+      setExpandedSources((prev) => ({ ...prev, [`${lastIdx}-0`]: true }));
+    }
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isAsking]);
+
+  const toggleSource = (key) => {
+    setExpandedSources((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const toggleAllForMessage = (mIdx, count) => {
+    const allOpen = Array.from({ length: count }, (_, i) => expandedSources[`${mIdx}-${i}`]).every(Boolean);
+    const next = { ...expandedSources };
+    for (let i = 0; i < count; i++) {
+      next[`${mIdx}-${i}`] = !allOpen;
+    }
+    setExpandedSources(next);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -184,22 +201,42 @@ export default function ChatBox({
               <FormattedAnswer text={msg.answer} />
               {msg.sources && msg.sources.length > 0 && (
                 <div className="sources-section">
-                  <span className="sources-label">
-                    Sources ({msg.sources.length}) — click to preview snippet
-                  </span>
+                  <div className="sources-header-row">
+                    <span className="sources-label">
+                      Retrieved Evidence ({msg.sources.length} passages)
+                    </span>
+                    <button
+                      type="button"
+                      className="btn-link"
+                      onClick={() => toggleAllForMessage(mIdx, msg.sources.length)}
+                    >
+                      {Array.from(
+                        { length: msg.sources.length },
+                        (_, i) => expandedSources[`${mIdx}-${i}`]
+                      ).every(Boolean)
+                        ? "Collapse all"
+                        : "Expand all"}
+                    </button>
+                  </div>
                   <div className="source-cards">
                     {msg.sources.map((src, sIdx) => {
                       const key = `${mIdx}-${sIdx}`;
-                      const isOpen = expandedSource === key;
+                      const isOpen = Boolean(expandedSources[key]);
+                      const pct = Math.max(0, Math.min(100, Math.round((src.score || 0) * 100)));
                       return (
                         <div key={key} className="source-card-wrap">
                           <button
                             type="button"
                             className={`source-card ${isOpen ? "active" : ""}`}
-                            onClick={() => setExpandedSource(isOpen ? null : key)}
+                            onClick={() => toggleSource(key)}
                           >
                             <span className="source-file">{src.filename}</span>
                             <span className="source-page">p.{src.page}</span>
+                            {pct > 0 && (
+                              <span className={`source-score ${pct >= 55 ? "high" : ""}`}>
+                                {pct}% match
+                              </span>
+                            )}
                           </button>
                           {isOpen && (
                             <div className="source-snippet">

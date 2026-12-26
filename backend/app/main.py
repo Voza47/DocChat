@@ -210,7 +210,8 @@ def ask_question(req: AskRequest) -> AskResponse:
         SourceOut(
             filename=r["filename"],
             page=r["page"],
-            snippet=r["text"][:300],
+            snippet=r["text"][:450],
+            score=round(float(r["score"]), 4),
         )
         for r in results
     ]

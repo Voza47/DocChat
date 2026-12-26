@@ -35,6 +35,7 @@ class SourceOut(BaseModel):
     filename: str
     page: int
     snippet: str
+    score: float = 0.0
 
 
 class AskResponse(BaseModel):

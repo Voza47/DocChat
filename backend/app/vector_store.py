@@ -102,11 +102,15 @@ class VectorStore:
 
     @staticmethod
     def _lexical_score(query: str, text: str) -> float:
-        q_tokens = {t for t in re.findall(r"[a-z0-9]+", query.lower()) if len(t) >= 2}
+        q_tokens = {t for t in re.findall(r"[a-z0-9]+", query.lower()) if len(t) >= 3}
         if not q_tokens:
             return 0.0
         t_tokens = set(re.findall(r"[a-z0-9]+", text.lower()))
-        matches = sum(1 for tok in q_tokens if tok in t_tokens)
+        matches = 0
+        for q_tok in q_tokens:
+            stem = q_tok[:5] if len(q_tok) > 5 else q_tok
+            if q_tok in t_tokens or any(t.startswith(stem) for t in t_tokens):
+                matches += 1
         return matches / len(q_tokens)
 
     def search(
@@ -131,7 +135,8 @@ class VectorStore:
             if allowed is not None and meta["doc_id"] not in allowed:
                 continue
             lex = self._lexical_score(query, meta["text"])
-            hybrid = 0.7 * float(score) + 0.3 * lex
+            # Semantic similarity dominates so paraphrased/synonym queries still rank high
+            hybrid = 0.85 * max(0.0, float(score)) + 0.15 * lex
             results.append(
                 SearchResult(
                     chunk_id=meta["chunk_id"],

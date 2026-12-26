@@ -41,3 +41,23 @@ def test_delete_rebuilds_faiss_index(client: TestClient) -> None:
     after = search("qubits", k=5)
     assert len(after) == 1
     assert after[0]["doc_id"] == doc2_id
+
+
+def test_search_matches_semantic_meaning_without_exact_words(client: TestClient) -> None:
+    pdf_bytes = make_pdf_bytes(
+        [
+            "The cafeteria serves lunch between noon and two in the afternoon.",
+            "Employees receive annual remuneration, health insurance, and paid vacation days.",
+            "The parking garage is located on the basement level.",
+        ]
+    )
+    res = client.post(
+        "/documents",
+        files={"file": ("handbook.pdf", pdf_bytes, "application/pdf")},
+    )
+    assert res.status_code == 201
+
+    # Uses completely different words ("salary and leave benefits") with the same meaning
+    results = search("What salary and leave benefits do workers get?", k=3)
+    assert results[0]["page"] == 2
+    assert "remuneration" in results[0]["text"].lower()
