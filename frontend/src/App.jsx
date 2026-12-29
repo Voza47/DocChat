@@ -31,7 +31,7 @@ export default function App() {
         getHealth().catch(() => null),
       ]);
       setDocuments(docs);
-      setHealth(healthData);
+      if (healthData) setHealth(healthData);
     } catch (err) {
       if (view === "workspace") {
         setError(err.message || "Failed to load documents.");
@@ -41,7 +41,7 @@ export default function App() {
     }
   };
 
-  // Pre-warm backend on initial load and poll every 4s until ready
+  // Pre-warm backend and keep polling every 4s until /health reports ok
   useEffect(() => {
     refreshData();
     const timer = setInterval(async () => {
@@ -52,7 +52,7 @@ export default function App() {
           clearInterval(timer);
         }
       } catch {
-        // Backend still starting up
+        // Backend still waking up
       }
     }, 4000);
     return () => clearInterval(timer);
@@ -106,6 +106,7 @@ export default function App() {
         ...prev,
         { question, answer: result.answer, sources: result.sources || [] },
       ]);
+      getHealth().then(setHealth).catch(() => {});
     } catch (err) {
       setError(err.message || "Failed to get answer.");
     } finally {
