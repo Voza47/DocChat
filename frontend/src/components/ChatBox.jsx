@@ -98,10 +98,6 @@ export default function ChatBox({
   const endRef = useRef(null);
 
   useEffect(() => {
-    if (messages.length > 0) {
-      const lastIdx = messages.length - 1;
-      setExpandedSources((prev) => ({ ...prev, [`${lastIdx}-0`]: true }));
-    }
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isAsking]);
 
