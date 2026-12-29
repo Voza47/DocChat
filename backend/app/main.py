@@ -70,6 +70,11 @@ async def unhandled_exception_handler(_request: Request, _exc: Exception) -> JSO
     return _error_response(status.HTTP_500_INTERNAL_SERVER_ERROR, "Internal server error.")
 
 
+@app.get("/")
+def root() -> dict[str, str]:
+    return {"status": "ok", "service": "doc-qa-assistant", "health": "/health", "docs": "/docs"}
+
+
 @app.get("/health", response_model=HealthResponse)
 def health_check() -> HealthResponse:
     return HealthResponse(
