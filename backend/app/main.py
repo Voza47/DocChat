@@ -206,6 +206,9 @@ def ask_question(req: AskRequest) -> AskResponse:
             detail=f"LLM request failed: {exc}",
         ) from exc
 
+    if not answer.strip():
+        answer = "I could not find the answer in the provided documents."
+
     sources = [
         SourceOut(
             filename=r["filename"],

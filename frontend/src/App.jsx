@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { askQuestion, deleteDocument, getHealth, listDocuments, uploadDocument } from "./api.js";
 import ChatBox from "./components/ChatBox.jsx";
 import DocumentList from "./components/DocumentList.jsx";
+import HomePage from "./components/HomePage.jsx";
 import UploadArea from "./components/UploadArea.jsx";
 
 export default function App() {
+  const [view, setView] = useState("home");
   const [documents, setDocuments] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [messages, setMessages] = useState([]);
@@ -31,14 +33,29 @@ export default function App() {
       setDocuments(docs);
       setHealth(healthData);
     } catch (err) {
-      setError(err.message || "Failed to load documents.");
+      if (view === "workspace") {
+        setError(err.message || "Failed to load documents.");
+      }
     } finally {
       setIsLoadingDocs(false);
     }
   };
 
+  // Pre-warm backend on initial load and poll every 4s until ready
   useEffect(() => {
     refreshData();
+    const timer = setInterval(async () => {
+      try {
+        const h = await getHealth();
+        setHealth(h);
+        if (h?.status === "ok") {
+          clearInterval(timer);
+        }
+      } catch {
+        // Backend still starting up
+      }
+    }, 4000);
+    return () => clearInterval(timer);
   }, []);
 
   const handleUpload = async (file) => {
@@ -96,6 +113,23 @@ export default function App() {
     }
   };
 
+  const toggleTheme = () => setTheme((t) => (t === "light" ? "dark" : "light"));
+
+  if (view === "home") {
+    return (
+      <HomePage
+        onLaunch={() => {
+          setError("");
+          setView("workspace");
+          refreshData();
+        }}
+        health={health}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -107,6 +141,13 @@ export default function App() {
           </div>
         </div>
         <div className="header-actions">
+          <button
+            type="button"
+            className="btn-theme"
+            onClick={() => setView("home")}
+          >
+            ← Overview
+          </button>
           <span className={`status-pill ${health?.status === "ok" ? "online" : "offline"}`}>
             <span className="status-dot" />
             {health?.status === "ok"
@@ -116,7 +157,7 @@ export default function App() {
           <button
             type="button"
             className="btn-theme"
-            onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+            onClick={toggleTheme}
             title="Toggle light/dark theme"
           >
             {theme === "light" ? "🌙 Dark" : "☀️ Light"}

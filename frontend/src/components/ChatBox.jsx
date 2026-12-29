@@ -198,7 +198,9 @@ export default function ChatBox({
                   {copiedIdx === mIdx ? "Copied!" : "Copy"}
                 </button>
               </div>
-              <FormattedAnswer text={msg.answer} />
+              <FormattedAnswer
+                text={msg.answer || "I could not find the answer in the provided documents."}
+              />
               {msg.sources && msg.sources.length > 0 && (
                 <div className="sources-section">
                   <div className="sources-header-row">
@@ -223,6 +225,12 @@ export default function ChatBox({
                       const key = `${mIdx}-${sIdx}`;
                       const isOpen = Boolean(expandedSources[key]);
                       const pct = Math.max(0, Math.min(100, Math.round((src.score || 0) * 100)));
+                      const tier =
+                        pct >= 50
+                          ? { cls: "high", label: "High match" }
+                          : pct >= 25
+                          ? { cls: "likely", label: "Likely" }
+                          : { cls: "low", label: "Low" };
                       return (
                         <div key={key} className="source-card-wrap">
                           <button
@@ -233,8 +241,8 @@ export default function ChatBox({
                             <span className="source-file">{src.filename}</span>
                             <span className="source-page">p.{src.page}</span>
                             {pct > 0 && (
-                              <span className={`source-score ${pct >= 55 ? "high" : ""}`}>
-                                {pct}% match
+                              <span className={`source-score ${tier.cls}`}>
+                                {pct}% • {tier.label}
                               </span>
                             )}
                           </button>
