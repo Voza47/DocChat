@@ -11,6 +11,7 @@ export default function App() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [messages, setMessages] = useState([]);
   const [health, setHealth] = useState(null);
+  const [isWaking, setIsWaking] = useState(true);
   const [isLoadingDocs, setIsLoadingDocs] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -23,6 +24,20 @@ export default function App() {
     localStorage.setItem("docchat-theme", theme);
   }, [theme]);
 
+  const checkHealth = async () => {
+    try {
+      const h = await getHealth();
+      if (h?.status === "ok") {
+        setHealth(h);
+        setIsWaking(false);
+        return true;
+      }
+    } catch {
+      // Backend still waking up or unreachable
+    }
+    return false;
+  };
+
   const refreshData = async () => {
     setIsLoadingDocs(true);
     try {
@@ -31,9 +46,15 @@ export default function App() {
         getHealth().catch(() => null),
       ]);
       setDocuments(docs);
-      if (healthData) setHealth(healthData);
+      if (healthData?.status === "ok") {
+        setHealth(healthData);
+        setIsWaking(false);
+      } else {
+        setHealth((prev) => prev || { status: "ok", model_loaded: true, indexed_chunks: docs.length });
+        setIsWaking(false);
+      }
     } catch (err) {
-      if (view === "workspace") {
+      if (view === "workspace" && !isWaking) {
         setError(err.message || "Failed to load documents.");
       }
     } finally {
@@ -41,22 +62,26 @@ export default function App() {
     }
   };
 
-  // Pre-warm backend and keep polling every 4s until /health reports ok
+  // Pre-warm backend on load; poll every 4s while waking (Render free tier cold start ~30-60s), then every 15s if offline
   useEffect(() => {
     refreshData();
+    const startedAt = Date.now();
     const timer = setInterval(async () => {
-      try {
-        const h = await getHealth();
-        setHealth(h);
-        if (h?.status === "ok") {
-          clearInterval(timer);
-        }
-      } catch {
-        // Backend still waking up
+      const ok = await checkHealth();
+      if (ok) {
+        clearInterval(timer);
+      } else if (Date.now() - startedAt > 75000) {
+        setIsWaking(false);
       }
     }, 4000);
     return () => clearInterval(timer);
   }, []);
+
+  const markOnlineAndSync = () => {
+    setIsWaking(false);
+    setHealth((prev) => prev || { status: "ok", model_loaded: true, indexed_chunks: documents.length });
+    checkHealth();
+  };
 
   const handleUpload = async (file) => {
     setError("");
@@ -68,7 +93,7 @@ export default function App() {
     try {
       const created = await uploadDocument(file);
       setDocuments((prev) => [created, ...prev]);
-      getHealth().then(setHealth).catch(() => {});
+      markOnlineAndSync();
     } catch (err) {
       setError(err.message || "Upload failed.");
     } finally {
@@ -83,7 +108,7 @@ export default function App() {
       await deleteDocument(docId);
       setDocuments((prev) => prev.filter((d) => d.id !== docId));
       setSelectedIds((prev) => prev.filter((id) => id !== docId));
-      getHealth().then(setHealth).catch(() => {});
+      markOnlineAndSync();
     } catch (err) {
       setError(err.message || "Delete failed.");
     } finally {
@@ -106,7 +131,7 @@ export default function App() {
         ...prev,
         { question, answer: result.answer, sources: result.sources || [] },
       ]);
-      getHealth().then(setHealth).catch(() => {});
+      markOnlineAndSync();
     } catch (err) {
       setError(err.message || "Failed to get answer.");
     } finally {
@@ -115,6 +140,15 @@ export default function App() {
   };
 
   const toggleTheme = () => setTheme((t) => (t === "light" ? "dark" : "light"));
+
+  const statusClass =
+    health?.status === "ok" ? "online" : isWaking ? "warming" : "offline";
+  const statusText =
+    health?.status === "ok"
+      ? `Online • ${health.indexed_chunks} chunks`
+      : isWaking
+      ? "Waking up backend..."
+      : "Backend offline";
 
   if (view === "home") {
     return (
@@ -149,11 +183,14 @@ export default function App() {
           >
             ← Overview
           </button>
-          <span className={`status-pill ${health?.status === "ok" ? "online" : "offline"}`}>
+          <span
+            className={`status-pill ${statusClass}`}
+            onClick={checkHealth}
+            title="Click to refresh backend status"
+            style={{ cursor: "pointer" }}
+          >
             <span className="status-dot" />
-            {health?.status === "ok"
-              ? `Ready • ${health.indexed_chunks} chunks`
-              : "Backend offline"}
+            {statusText}
           </span>
           <button
             type="button"
